@@ -222,7 +222,7 @@ FROM `feedback`;
 -- Uso: SELECT * FROM vw_feedback_lista WHERE idUsuario = ? AND data_hora >= ? AND data_hora < ?;  (filtros opcionais)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_feedback_lista` AS
-SELECT `id_feedback`, `nota`, `comentario`, `data_hora`, `usuario_id_usuario` AS `id_usuario`
+SELECT `id_feedback`, `nota`, `comentario`, `data_hora`, `fk_usuario` AS `idUsuario`
 FROM `feedback`
 ORDER BY `data_hora` DESC;
 -- ==============================

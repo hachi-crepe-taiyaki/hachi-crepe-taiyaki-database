@@ -55,7 +55,7 @@ entity "Codigo" as Codigo {
 entity "resgate_selo" as resgate_selo {
     * id_resgate : INT <<PK, AI>>
     --
-    * Codigos_id_codigos : INT <<FK, UK>>
+    * codigos_id_codigos : INT <<FK, UK>>
     * usuario_id_usuario : INT <<FK>>
     * data_hora : DATETIME
 }
