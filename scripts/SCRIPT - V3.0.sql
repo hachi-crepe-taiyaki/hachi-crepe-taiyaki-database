@@ -250,8 +250,8 @@ WITH CHECK OPTION;
 -- ==============================
 -- View de Códigos disponíveis (ainda não usados)
 -- Apoia POST /api/usuarios/{id}/selos
--- Validar:  SELECT idCodigo FROM vw_codigo_disponivel WHERE codigo = ?;
--- Consumir: UPDATE vw_codigo_disponivel SET statusScan = 1 WHERE codigo = ?;  (0 linhas afetadas = inexistente ou já usado)
+-- Validar:  SELECT id_codigos FROM vw_codigo_disponivel WHERE codigo = ?;
+-- Consumir: UPDATE vw_codigo_disponivel SET status_scan = 1 WHERE codigo = ?;  (0 linhas afetadas = inexistente ou já usado)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_codigo_disponivel` AS
 SELECT `id_codigos`, `codigo`, `valor`, `status_scan`
@@ -263,9 +263,9 @@ WHERE `status_scan` = 0;
 -- ==============================
 -- View para Registro de selo
 -- POST /api/usuarios/{id}/selos
--- Uso: INSERT INTO vw_resgate_selo (fk_codigo, fk_usuario) VALUES (?, ?);
+-- Uso: INSERT INTO vw_resgate_selo (codigos_id_codigos, usuario_id_usuario) VALUES (?, ?);
 -- Rodar junto, na mesma transação: consumir o código (vw_codigo_disponivel)
--- e somar o selo: UPDATE vw_usuario_selos SET selos = selos + 1 WHERE idUsuario = ?;
+-- e somar o selo: UPDATE vw_usuario_selos SET selos = selos + 1 WHERE id_usuario = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_resgate_selo` AS
 SELECT `codigos_id_codigos`, `usuario_id_usuario`
@@ -276,8 +276,8 @@ FROM `resgate_selo`;
 -- ==============================
 -- View de Selos do usuário (somente usuários ativos)
 -- Apoia POST /api/usuarios/{id}/selos e POST /api/usuarios/{id}/resgatarItem
--- Consultar: SELECT selos FROM vw_usuario_selos WHERE idUsuario = ?;
--- Debitar:   UPDATE vw_usuario_selos SET selos = selos - 12 WHERE idUsuario = ? AND selos >= 12;
+-- Consultar: SELECT selos FROM vw_usuario_selos WHERE id_usuario = ?;
+-- Debitar:   UPDATE vw_usuario_selos SET selos = selos - 12 WHERE id_usuario = ? AND selos >= 12;
 --            (0 linhas afetadas = usuário inativo ou sem os 12 selos necessários)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_usuario_selos` AS
@@ -290,7 +290,7 @@ WHERE `status_usuario` = 1;
 -- ==============================
 -- View para Resgate de item grátis
 -- POST /api/usuarios/{id}/resgatarItem
--- Uso: INSERT INTO vw_resgate_item (fk_usuario) VALUES (?);
+-- Uso: INSERT INTO vw_resgate_item (usuario_id_usuario) VALUES (?);
 -- Rodar junto, na mesma transação, o débito de 12 selos (vw_usuario_selos).
 -- ==============================
 CREATE OR REPLACE VIEW `vw_resgate_item` AS
@@ -306,7 +306,7 @@ FROM `resgate_item`;
 -- ==============================
 -- View para Listagem / Busca de produtos (com a categoria)
 -- GET /api/produtos  e  GET /api/produtos/{id}
--- Uso: SELECT * FROM vw_produto_lista;   ou   ... WHERE idProduto = ?;
+-- Uso: SELECT * FROM vw_produto_lista;   ou   ... WHERE id_produto = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_produto_lista` AS
 SELECT p.`id_produto`, p.`nome`, p.`descricao`, p.`preco`, p.`imagem_url`, p.`disponivel`,
@@ -337,7 +337,7 @@ FROM `produto`;
 -- ==============================
 -- View para Listagem / Busca de categorias
 -- GET /api/categorias  e  GET /api/categorias/{id}
--- Uso: SELECT * FROM vw_categoria_lista;   ou   ... WHERE idCategoria = ?;
+-- Uso: SELECT * FROM vw_categoria_lista;   ou   ... WHERE id_categoria = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_categoria_lista` AS
 SELECT `id_categoria`, `nome`, `descricao`
@@ -456,7 +456,7 @@ SELECT * FROM vw_dash_feedbacks
 
 CREATE OR REPLACE VIEW vw_dash_novos_clientes AS
 SELECT
-    idUsuario,
+    id_usuario AS idUsuario,
     nome,
     criado_em,
     dt_nasc,
@@ -688,7 +688,7 @@ VALUES
 -- 3. REGISTRO DAS COMPRAS / VISITAS
 -- ------------------------------------------------------------------------------
 
-INSERT INTO resgate_selo (fk_codigo, fk_usuario, data_hora)
+INSERT INTO resgate_selo (codigos_id_codigos, usuario_id_usuario, data_hora)
 
 SELECT c.id_codigos, u.id_usuario, dados.data_hora
 FROM (
@@ -762,7 +762,7 @@ WHERE NOT EXISTS (
 -- Cada resgate de item representa a conclusão e utilização de um cartão fidelidade.
 -- ------------------------------------------------------------------------------
 
-INSERT INTO resgate_item (fk_usuario, data_resgate)
+INSERT INTO resgate_item (usuario_id_usuario, data_resgate)
 
 SELECT u.id_usuario, dados.data_resgate
 FROM (
