@@ -95,7 +95,7 @@ Armazena as contas de acesso de clientes, funcionários e administradores do eco
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
-| `idUsuario` | INT | Não | PK | Identificador único auto incremental do usuário. |
+| `id_usuario` | INT | Não | PK | Identificador único auto incremental do usuário. |
 | `nome` | VARCHAR(100) | Não | - | Nome completo do usuário. |
 | `email` | VARCHAR(100) | Não | UK | E-mail corporativo ou pessoal utilizado como login (único). |
 | `senha` | VARCHAR(255) | Não | - | Hash criptográfico BCrypt da senha de acesso. |
@@ -116,7 +116,7 @@ Agrupa os itens do cardápio digital (ex.: Crepes Doces, Crepes Salgados, Taiyak
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
-| `idCategoria` | INT | Não | PK | Identificador único auto incremental da categoria. |
+| `id_categoria` | INT | Não | PK | Identificador único auto incremental da categoria. |
 | `nome` | VARCHAR(45) | Não | UK | Nome de exibição da categoria no cardápio. |
 | `descricao` | VARCHAR(255) | Sim | - | Breve descrição comercial dos produtos da categoria. |
 
@@ -127,7 +127,7 @@ Itens comercializados pela Hachi exibidos no cardápio digital e catálogo da ap
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
-| `idProduto` | INT | Não | PK | Identificador único auto incremental do produto. |
+| `id_produto` | INT | Não | PK | Identificador único auto incremental do produto. |
 | `nome` | VARCHAR(100) | Não | - | Nome comercial do produto. |
 | `descricao` | VARCHAR(255) | Sim | - | Detalhamento dos ingredientes e apresentação. |
 | `preco` | DECIMAL(5,2) | Não | - | Preço unitário em Reais (R$). |
@@ -142,9 +142,9 @@ Tokens alfanuméricos gerados no balcão por funcionários para compras elegíve
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
-| `idCodigos` | INT | Não | PK | Identificador numérico interno auto incremental do token. |
+| `id_codigos` | INT | Não | PK | Identificador numérico interno auto incremental do token. |
 | `codigo` | CHAR(6) | Não | UK | Código alfanumérico único de 6 caracteres gerado para o cliente. |
-| `statusScan` | TINYINT | Não | - | Estado de uso: `0` (Disponível/Não utilizado), `1` (Resgatado). |
+| `status_scan` | TINYINT | Não | - | Estado de uso: `0` (Disponível/Não utilizado), `1` (Resgatado). |
 | `valor` | DECIMAL(5,2) | Não | - | Valor monetário total da compra associada ao código. |
 
 ---
@@ -155,8 +155,8 @@ Registra a transação em que um cliente resgata com sucesso um código para cre
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
 | `idResgate` | INT | Não | PK | Identificador único auto incremental da transação de acúmulo de selo. |
-| `Codigos_idCodigos` | INT | Não | FK, UK | Referência única ao token consumido em `Codigo(idCodigos)`. |
-| `usuario_idUsuario` | INT | Não | FK | Referência ao cliente beneficiado em `usuario(idUsuario)`. |
+| `codigos_id_codigos` | INT | Não | FK, UK | Referência única ao token consumido em `Codigo(idCodigos)`. |
+| `usuario_id_usuario` | INT | Não | FK | Referência ao cliente beneficiado em `usuario(idUsuario)`. |
 | `data_hora` | DATETIME | Não | - | Data e hora exatas da validação do selo. |
 
 ---
@@ -167,7 +167,7 @@ Audita a operação em que o cliente atinge 12 selos e resgata um item cortesia 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
 | `idResgate` | INT | Não | PK | Identificador único auto incremental do resgate da recompensa. |
-| `usuario_idUsuario` | INT | Não | FK | Referência ao cliente solicitante em `usuario(idUsuario)`. |
+| `usuario_id_usuario` | INT | Não | FK | Referência ao cliente solicitante em `usuario(idUsuario)`. |
 | `data_resgate` | DATETIME | Não | - | Registro cronológico da data e hora em que a cortesia foi resgatada. |
 
 ---
@@ -177,7 +177,7 @@ Canal de avaliação e relacionamento com clientes da loja.
 
 | Coluna | Tipo | Nulo | Chave | Descrição |
 | --- | --- | --- | --- | --- |
-| `idFeedback` | INT | Não | PK | Identificador único auto incremental da avaliação. |
+| `id_feedback` | INT | Não | PK | Identificador único auto incremental da avaliação. |
 | `nota` | INT | Não | - | Classificação de satisfação do cliente (escala restrita de 0 a 5). |
 | `comentario` | VARCHAR(255) | Sim | - | Parecer textual opcional com sugestões, elogios ou críticas. |
 | `data_hora` | DATETIME | Não | - | Timestamp do envio da avaliação. |
@@ -194,9 +194,9 @@ A modelagem de dados evoluiu com base nos testes com usuários e alinhamento de 
 - **Desafios:** Elevada complexidade relacional, exigindo múltiplos joins para checagem de pontuação e sobrecarga no controle de status (`EM_ANDAMENTO`, `CONCLUIDO`, `RESGATADO`).
 - **Diagrama da V2.1:** Disponível para consulta histórica em [diagrams/der_v2.1.png](file:///home/marley/hachi-crepe-taiyaki-database/diagrams/der_v2.1.png).
 
-### Versão 2.2 (`der_v2.2.puml` / `SCRIPT - V2.2.sql`) — **Versão Atual**
+### Versão 3.0 (`der_v2.2.puml` / `SCRIPT - V3.0.sql`) — **Versão Atual**
 - **Otimização:** Simplificação das regras de fidelidade com acúmulo direto no perfil do cliente.
-- **Tokens Alfanuméricos Dinâmicos:** Criação da entidade `Codigo` com token de 6 caracteres gerado por funcionários no balcão e chave de uso único (`statusScan`).
+- **Tokens Alfanuméricos Dinâmicos:** Criação da entidade `Codigo` com token de 6 caracteres gerado por funcionários no balcão e chave de uso único (`status_scan`).
 - **Saldo Consolidado:** Contador `selos` nativo na tabela `usuario`, garantindo leitura instantânea pelo app móvel.
 - **Auditoria de Resgates:** Rastreabilidade granular segregada em `resgate_selo` (acúmulo) e `resgate_item` (débito de 12 selos para resgate de cortesia).
 
@@ -228,7 +228,7 @@ cd hachi-crepe-taiyaki-database
 Para criar a base `hachi` e todas as tabelas e índices da versão mais recente:
 
 ```bash
-mysql -u root -p < "scripts/SCRIPT - V2.2.sql"
+mysql -u root -p < "scripts/SCRIPT - V3.0.sql"
 ```
 
 Ou execute diretamente dentro do seu cliente SQL favorito abrindo o arquivo [scripts/SCRIPT - V2.2.sql](file:///home/marley/hachi-crepe-taiyaki-database/scripts/SCRIPT%20-%20V2.2.sql).
@@ -268,7 +268,7 @@ O repositório está organizado de forma limpa e modular:
 
 ## Regras de integridade e negócio
 
-1. **Garantia de Uso Único de Códigos:** A coluna `codigo` possui restrição `UNIQUE`, e a transação de resgate comuta `statusScan` de `0` para `1`. Códigos já resgatados são rejeitados de forma atômica.
+1. **Garantia de Uso Único de Códigos:** A coluna `codigo` possui restrição `UNIQUE`, e a transação de resgate comuta `status_scan` de `0` para `1`. Códigos já resgatados são rejeitados de forma atômica.
 2. **Ciclo de Recompensa (12 Selos):** A transação de resgate de item exige saldo mínimo acumulado de 12 selos na conta do cliente, debitando a pontuação com garantia `@Transactional` na camada de serviço.
 3. **Restrição de Exclusão de Categorias:** Uma categoria contendo produtos associados via `fk_categoria` possui `ON DELETE RESTRICT`, impedindo exclusões acidentais que deixariam produtos órfãos.
 4. **Soft Delete e Consistência Histórica:** Usuários e produtos possuem sinalizadores de status (`status_usuario` e `disponivel`), permitindo desativações lógicas sem corromper transações passadas.
@@ -281,7 +281,7 @@ O repositório está organizado de forma limpa e modular:
 O esquema modelado neste repositório é consumido diretamente pela API Spring Boot ([hachi-crepe-taiyaki-api](file:///home/marley/hachi-crepe-taiyaki-api/README.md)):
 
 - **Mapeamento JPA:** As entidades em `com.hachi.api.Entity` (`Usuario`, `Categoria`, `Produto`, `Codigo`, `ResgateSelo`, `ResgateItem`, `Feedback`) correspondem estritamente às tabelas aqui descritas.
-- **Convenção de Nomenclatura:** A API adota a convenção `snake_case` em seu script de teste (`schema.sql`), compatibilizada automaticamente pelo Spring Data JPA e Hibernate.
+- **Convenção de Nomenclatura:** O esquema físico utiliza `snake_case`, alinhado aos nomes explicitamente mapeados nas entidades JPA da API (por exemplo, `usuario.id_usuario`, `codigo.id_codigos` e `resgate_selo.usuario_id_usuario`). Os aliases das views de dashboard, como `idUsuario` e `nomeCliente`, são mantidos conforme os mapeamentos próprios dessas entidades.
 - **Atomicidade:** As operações de débito e crédito de selos utilizam isolamento transacional do banco de dados relacional para prevenção de *race conditions*.
 
 ---

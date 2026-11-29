@@ -13,10 +13,10 @@ USE `hachi`;
 -- Tabela: categoria
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `categoria` (
-  `idCategoria` INT NOT NULL AUTO_INCREMENT,
+  `id_categoria` INT NOT NULL AUTO_INCREMENT,
   `nome` VARCHAR(45) NOT NULL,
   `descricao` VARCHAR(255) NULL,
-  PRIMARY KEY (`idCategoria`),
+  PRIMARY KEY (`id_categoria`),
   UNIQUE INDEX `uk_categoria_nome` (`nome` ASC)
 ) ENGINE = InnoDB;
 
@@ -24,18 +24,18 @@ CREATE TABLE IF NOT EXISTS `categoria` (
 -- Tabela: produto
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `produto` (
-  `idProduto` INT NOT NULL AUTO_INCREMENT,
+  `id_produto` INT NOT NULL AUTO_INCREMENT,
   `nome` VARCHAR(100) NOT NULL,
   `descricao` VARCHAR(255) NULL,
   `preco` DECIMAL(5,2) NOT NULL,
   `imagem_url` VARCHAR(255) NULL,
   `disponivel` TINYINT NOT NULL DEFAULT 1,
   `fk_categoria` INT NOT NULL,
-  PRIMARY KEY (`idProduto`),
+  PRIMARY KEY (`id_produto`),
   INDEX `idx_produto_categoria` (`fk_categoria` ASC),
   CONSTRAINT `fk_produto_categoria`
     FOREIGN KEY (`fk_categoria`)
-    REFERENCES `categoria` (`idCategoria`)
+    REFERENCES `categoria` (`id_categoria`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE
 ) ENGINE = InnoDB;
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS `produto` (
 -- Tabela: usuario
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `usuario` (
-  `idUsuario` INT NOT NULL AUTO_INCREMENT,
+  `id_usuario` INT NOT NULL AUTO_INCREMENT,
   `nome` VARCHAR(100) NOT NULL,
   `email` VARCHAR(100) NOT NULL,
   `senha` VARCHAR(255) NOT NULL,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS `usuario` (
   `cidade` VARCHAR(100) NULL,
   `regiao` VARCHAR(100) NULL,
   `selos` INT NOT NULL DEFAULT 0,
-  PRIMARY KEY (`idUsuario`),
+  PRIMARY KEY (`id_usuario`),
   UNIQUE INDEX `uk_usuario_email` (`email` ASC)
 ) ENGINE = InnoDB;
 
@@ -65,11 +65,11 @@ CREATE TABLE IF NOT EXISTS `usuario` (
 -- Tabela: Codigo
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `codigo` (
-  `idCodigo` INT NOT NULL AUTO_INCREMENT,
+  `id_codigos` INT NOT NULL AUTO_INCREMENT,
   `codigo` CHAR(6) NOT NULL,
   `status_scan` TINYINT NOT NULL DEFAULT 0,
   `valor` DECIMAL(5,2) NOT NULL,
-  PRIMARY KEY (`idCodigo`),
+  PRIMARY KEY (`id_codigos`),
   UNIQUE INDEX `uk_codigo` (`codigo` ASC)
 ) ENGINE = InnoDB;
 
@@ -77,21 +77,21 @@ CREATE TABLE IF NOT EXISTS `codigo` (
 -- Tabela: resgate_selo
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `resgate_selo` (
-  `idResgate` INT NOT NULL AUTO_INCREMENT,
-  `fk_codigo` INT NOT NULL,
-  `fk_usuario` INT NOT NULL,
+  `id_resgate` INT NOT NULL AUTO_INCREMENT,
+  `codigos_id_codigos` INT NOT NULL,
+  `usuario_id_usuario` INT NOT NULL,
   `data_hora` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`idResgate`),
-  UNIQUE INDEX `uk_resgate_codigo` (`fk_codigo` ASC),
-  INDEX `idx_resgate_selo_usuario` (`fk_usuario` ASC),
+  PRIMARY KEY (`id_resgate`),
+  UNIQUE INDEX `uk_resgate_codigo` (`codigos_id_codigos` ASC),
+  INDEX `idx_resgate_selo_usuario` (`usuario_id_usuario` ASC),
   CONSTRAINT `fk_resgate_selo_codigo`
-    FOREIGN KEY (`fk_codigo`)
-    REFERENCES `codigo` (`idCodigo`)
+    FOREIGN KEY (`codigos_id_codigos`)
+    REFERENCES `codigo` (`id_codigos`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE,
   CONSTRAINT `fk_resgate_selo_usuario`
-    FOREIGN KEY (`fk_usuario`)
-    REFERENCES `usuario` (`idUsuario`)
+    FOREIGN KEY (`usuario_id_usuario`)
+    REFERENCES `usuario` (`id_usuario`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE
 ) ENGINE = InnoDB;
@@ -100,14 +100,14 @@ CREATE TABLE IF NOT EXISTS `resgate_selo` (
 -- Tabela: resgate_item
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `resgate_item` (
-  `idResgate` INT NOT NULL AUTO_INCREMENT,
+  `id_resgate` INT NOT NULL AUTO_INCREMENT,
   `data_resgate` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `fk_usuario` INT NOT NULL,
-  PRIMARY KEY (`idResgate`),
-  INDEX `idx_resgate_item_usuario` (`fk_usuario` ASC),
+  `usuario_id_usuario` INT NOT NULL,
+  PRIMARY KEY (`id_resgate`),
+  INDEX `idx_resgate_item_usuario` (`usuario_id_usuario` ASC),
   CONSTRAINT `fk_resgate_item_usuario`
-    FOREIGN KEY (`fk_usuario`)
-    REFERENCES `usuario` (`idUsuario`)
+    FOREIGN KEY (`usuario_id_usuario`)
+    REFERENCES `usuario` (`id_usuario`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE
 ) ENGINE = InnoDB;
@@ -116,16 +116,16 @@ CREATE TABLE IF NOT EXISTS `resgate_item` (
 -- Tabela: feedback
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `feedback` (
-  `idFeedback` INT NOT NULL AUTO_INCREMENT,
+  `id_feedback` INT NOT NULL AUTO_INCREMENT,
   `nota` INT NOT NULL,
   `comentario` VARCHAR(255) NULL,
   `data_hora` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `fk_usuario` INT NOT NULL,
-  PRIMARY KEY (`idFeedback`),
+  PRIMARY KEY (`id_feedback`),
   INDEX `idx_feedback_usuario` (`fk_usuario` ASC),
   CONSTRAINT `fk_feedback_usuario`
     FOREIGN KEY (`fk_usuario`)
-    REFERENCES `usuario` (`idUsuario`)
+    REFERENCES `usuario` (`id_usuario`)
     ON DELETE RESTRICT
     ON UPDATE CASCADE,
   CONSTRAINT `chk_feedback_nota`
@@ -158,7 +158,7 @@ FROM `usuario`;
 -- Uso: SELECT * FROM vw_usuario_lista WHERE (filtros opcionais: email/nome LIKE, telefone LIKE, dt_nasc, cidade, regiao);
 -- ==============================
 CREATE OR REPLACE VIEW `vw_usuario_lista` AS
-SELECT `idUsuario`, `nome`, `email`, `telefone`, `criado_em`, `atualizado_em`,
+SELECT `id_usuario`, `nome`, `email`, `telefone`, `criado_em`, `atualizado_em`,
        `status_usuario`, `funcao`, `dt_nasc`, `cidade`, `regiao`, `selos`
 FROM `usuario`;
 -- ==============================
@@ -170,7 +170,7 @@ FROM `usuario`;
 -- Uso: SELECT * FROM vw_usuario_login WHERE email = ?;  (a API compara a senha com BCrypt e gera o JWT)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_usuario_login` AS
-SELECT `idUsuario`, `nome`, `email`, `senha`, `funcao`
+SELECT `id_usuario`, `nome`, `email`, `senha`, `funcao`
 FROM `usuario`
 WHERE `status_usuario` = 1;
 -- ==============================
@@ -183,7 +183,7 @@ WHERE `status_usuario` = 1;
 -- funcao, status_usuario e selos não aparecem aqui, então não podem ser alterados por este caminho.
 -- ==============================
 CREATE OR REPLACE VIEW `vw_usuario_atualizacao` AS
-SELECT `idUsuario`, `nome`, `email`, `senha`, `telefone`, `dt_nasc`, `cidade`, `regiao`
+SELECT `id_usuario`, `nome`, `email`, `senha`, `telefone`, `dt_nasc`, `cidade`, `regiao`
 FROM `usuario`;
 -- ==============================
 
@@ -195,7 +195,7 @@ FROM `usuario`;
 -- Preserva histórico de selos e feedbacks. O atualizado_em é preenchido sozinho pela tabela.
 -- ==============================
 CREATE OR REPLACE VIEW `vw_usuario_exclusao` AS
-SELECT `idUsuario`, `status_usuario`
+SELECT `id_usuario`, `status_usuario`
 FROM `usuario`;
 -- ==============================
 
@@ -222,7 +222,7 @@ FROM `feedback`;
 -- Uso: SELECT * FROM vw_feedback_lista WHERE idUsuario = ? AND data_hora >= ? AND data_hora < ?;  (filtros opcionais)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_feedback_lista` AS
-SELECT `idFeedback`, `nota`, `comentario`, `data_hora`, `fk_usuario` AS `idUsuario`
+SELECT `id_feedback`, `nota`, `comentario`, `data_hora`, `usuario_id_usuario` AS `id_usuario`
 FROM `feedback`
 ORDER BY `data_hora` DESC;
 -- ==============================
@@ -254,7 +254,7 @@ WITH CHECK OPTION;
 -- Consumir: UPDATE vw_codigo_disponivel SET statusScan = 1 WHERE codigo = ?;  (0 linhas afetadas = inexistente ou já usado)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_codigo_disponivel` AS
-SELECT `idCodigo`, `codigo`, `valor`, `status_scan`
+SELECT `id_codigos`, `codigo`, `valor`, `status_scan`
 FROM `codigo`
 WHERE `status_scan` = 0;
 -- ==============================
@@ -268,7 +268,7 @@ WHERE `status_scan` = 0;
 -- e somar o selo: UPDATE vw_usuario_selos SET selos = selos + 1 WHERE idUsuario = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_resgate_selo` AS
-SELECT `fk_codigo`, `fk_usuario`
+SELECT `codigos_id_codigos`, `usuario_id_usuario`
 FROM `resgate_selo`;
 -- ==============================
 
@@ -281,7 +281,7 @@ FROM `resgate_selo`;
 --            (0 linhas afetadas = usuário inativo ou sem os 12 selos necessários)
 -- ==============================
 CREATE OR REPLACE VIEW `vw_usuario_selos` AS
-SELECT `idUsuario`, `selos`
+SELECT `id_usuario`, `selos`
 FROM `usuario`
 WHERE `status_usuario` = 1;
 -- ==============================
@@ -294,7 +294,7 @@ WHERE `status_usuario` = 1;
 -- Rodar junto, na mesma transação, o débito de 12 selos (vw_usuario_selos).
 -- ==============================
 CREATE OR REPLACE VIEW `vw_resgate_item` AS
-SELECT `fk_usuario`
+SELECT `usuario_id_usuario`
 FROM `resgate_item`;
 -- ==============================
 
@@ -309,10 +309,10 @@ FROM `resgate_item`;
 -- Uso: SELECT * FROM vw_produto_lista;   ou   ... WHERE idProduto = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_produto_lista` AS
-SELECT p.`idProduto`, p.`nome`, p.`descricao`, p.`preco`, p.`imagem_url`, p.`disponivel`,
-       p.`fk_categoria` AS `idCategoria`, c.`nome` AS `nomeCategoria`
+SELECT p.`id_produto`, p.`nome`, p.`descricao`, p.`preco`, p.`imagem_url`, p.`disponivel`,
+       p.`fk_categoria` AS `id_categoria`, c.`nome` AS `nomeCategoria`
 FROM `produto` p
-JOIN `categoria` c ON c.`idCategoria` = p.`fk_categoria`
+JOIN `categoria` c ON c.`id_categoria` = p.`fk_categoria`
 ORDER BY p.`nome` ASC;
 -- ==============================
 
@@ -325,7 +325,7 @@ ORDER BY p.`nome` ASC;
 --      DELETE FROM vw_produto_gerenciar WHERE idProduto = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_produto_gerenciar` AS
-SELECT `idProduto`, `nome`, `descricao`, `preco`, `imagem_url`, `disponivel`, `fk_categoria`
+SELECT `id_produto`, `nome`, `descricao`, `preco`, `imagem_url`, `disponivel`, `fk_categoria`
 FROM `produto`;
 -- ==============================
 
@@ -340,7 +340,7 @@ FROM `produto`;
 -- Uso: SELECT * FROM vw_categoria_lista;   ou   ... WHERE idCategoria = ?;
 -- ==============================
 CREATE OR REPLACE VIEW `vw_categoria_lista` AS
-SELECT `idCategoria`, `nome`, `descricao`
+SELECT `id_categoria`, `nome`, `descricao`
 FROM `categoria`;
 -- ==============================
 
@@ -353,7 +353,7 @@ FROM `categoria`;
 -- O DELETE falha se houver produtos na categoria (FK com ON DELETE RESTRICT), igual à regra da API.
 -- ==============================
 CREATE OR REPLACE VIEW `vw_categoria_gerenciar` AS
-SELECT `idCategoria`, `nome`, `descricao`
+SELECT `id_categoria`, `nome`, `descricao`
 FROM `categoria`;
 -- ==============================
 
@@ -372,10 +372,10 @@ FROM `categoria`;
 
 CREATE OR REPLACE VIEW vw_dash_compras AS
 SELECT
-    rs.idResgate,
-    rs.fk_usuario AS idUsuario,
+    rs.id_resgate AS idResgate,
+    rs.usuario_id_usuario AS idUsuario,
     u.nome AS nomeCliente,
-    rs.fk_codigo AS idCodigo,
+    rs.codigos_id_codigos AS idCodigo,
     c.valor,
     rs.data_hora,
     DATE(rs.data_hora) AS data_compra,
@@ -383,9 +383,9 @@ SELECT
     HOUR(rs.data_hora) AS hora
 FROM resgate_selo rs
 INNER JOIN codigo c
-    ON c.idCodigo = rs.fk_codigo
+    ON c.id_codigos = rs.codigos_id_codigos
 INNER JOIN usuario u
-    ON u.idUsuario = rs.fk_usuario
+    ON u.id_usuario = rs.usuario_id_usuario
 WHERE u.funcao = 0;
 
 
@@ -396,7 +396,7 @@ WHERE u.funcao = 0;
 
 CREATE OR REPLACE VIEW vw_dash_feedbacks AS
 SELECT
-    f.idFeedback,
+    f.id_feedback AS idFeedback,
     f.nota,
     f.comentario,
     f.data_hora,
@@ -404,7 +404,7 @@ SELECT
     u.nome AS nomeCliente
 FROM feedback f
 INNER JOIN usuario u
-    ON u.idUsuario = f.fk_usuario
+    ON u.id_usuario = f.fk_usuario
 WHERE u.funcao = 0;
 
 -- KPI nota média
@@ -477,13 +477,13 @@ SELECT COUNT(*) AS novos_clientes FROM vw_dash_novos_clientes
 
 CREATE OR REPLACE VIEW vw_dash_cartoes_concluidos AS
 SELECT
-    ri.idResgate AS idConclusao,
-    ri.fk_usuario AS idUsuario,
+    ri.id_resgate AS idConclusao,
+    ri.usuario_id_usuario AS idUsuario,
     u.nome AS nomeCliente,
     ri.data_resgate AS data_conclusao
 FROM resgate_item ri
 INNER JOIN usuario u
-    ON u.idUsuario = ri.fk_usuario
+    ON u.id_usuario = ri.usuario_id_usuario
 WHERE u.funcao = 0;
 
 -- Consulta para KPI cartões concluidos
@@ -596,7 +596,7 @@ SELECT * FROM vw_dash_horarios_visitas
 
 CREATE OR REPLACE VIEW vw_dash_perfil_clientes AS
 SELECT
-    u.idUsuario,
+    u.id_usuario AS idUsuario,
     u.nome,
     u.telefone,
 
@@ -634,7 +634,7 @@ LEFT JOIN (
     FROM vw_dash_compras
     GROUP BY idUsuario
 ) c
-    ON c.idUsuario = u.idUsuario
+    ON c.idUsuario = u.id_usuario
 
 WHERE u.funcao = 0;
 
@@ -690,7 +690,7 @@ VALUES
 
 INSERT INTO resgate_selo (fk_codigo, fk_usuario, data_hora)
 
-SELECT c.idCodigo, u.idUsuario, dados.data_hora
+SELECT c.id_codigos, u.id_usuario, dados.data_hora
 FROM (
     SELECT 'TST001' AS codigo, 'teste.ana@hachi.com' AS email,
            '2026-11-01 12:30:00' AS data_hora
@@ -717,7 +717,7 @@ INNER JOIN usuario u
 WHERE NOT EXISTS (
     SELECT 1
     FROM resgate_selo rs
-    WHERE rs.fk_codigo = c.idCodigo
+    WHERE rs.codigos_id_codigos = c.id_codigos
 );
 
 
@@ -727,7 +727,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO feedback (nota, comentario, data_hora, fk_usuario)
 
-SELECT dados.nota, dados.comentario, dados.data_hora, u.idUsuario
+SELECT dados.nota, dados.comentario, dados.data_hora, u.id_usuario
 FROM (
     SELECT 'teste.ana@hachi.com' AS email,
            5 AS nota, 'Adorei o atendimento!' AS comentario,
@@ -752,7 +752,7 @@ INNER JOIN usuario u
 WHERE NOT EXISTS (
     SELECT 1
     FROM feedback f
-    WHERE f.fk_usuario = u.idUsuario
+    WHERE f.fk_usuario = u.id_usuario
       AND f.comentario = dados.comentario
 );
 
@@ -764,7 +764,7 @@ WHERE NOT EXISTS (
 
 INSERT INTO resgate_item (fk_usuario, data_resgate)
 
-SELECT u.idUsuario, dados.data_resgate
+SELECT u.id_usuario, dados.data_resgate
 FROM (
     SELECT 'teste.ana@hachi.com' AS email,
            '2026-11-05 17:00:00' AS data_resgate
@@ -780,7 +780,7 @@ INNER JOIN usuario u
 WHERE NOT EXISTS (
     SELECT 1
     FROM resgate_item ri
-    WHERE ri.fk_usuario = u.idUsuario
+    WHERE ri.usuario_id_usuario = u.id_usuario
       AND ri.data_resgate = dados.data_resgate
 );
 
