@@ -133,29 +133,6 @@ CREATE TABLE IF NOT EXISTS `feedback` (
 ) ENGINE = InnoDB;
 
 
--- ------------------------------------------------------------------------------
--- Tabela: cartao_fidelidade_concluido
--- Registra cada conclusão de cartão fidelidade pelo cliente
--- ------------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS `cartao_fidelidade_concluido` (
-    `idConclusao` INT NOT NULL AUTO_INCREMENT,
-    `fk_usuario` INT NOT NULL,
-    `data_conclusao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    PRIMARY KEY (`idConclusao`),
-
-    INDEX `idx_cartao_concluido_usuario` (`fk_usuario`),
-
-    CONSTRAINT `fk_cartao_concluido_usuario`
-        FOREIGN KEY (`fk_usuario`)
-        REFERENCES `usuario` (`idUsuario`)
-        ON DELETE RESTRICT
-        ON UPDATE CASCADE
-
-) ENGINE = InnoDB;
-
-
 -- ====================================================
 
 -- ==============================================================================
@@ -500,13 +477,13 @@ SELECT COUNT(*) AS novos_clientes FROM vw_dash_novos_clientes
 
 CREATE OR REPLACE VIEW vw_dash_cartoes_concluidos AS
 SELECT
-    cc.idConclusao,
-    cc.fk_usuario AS idUsuario,
+    ri.idResgate AS idConclusao,
+    ri.fk_usuario AS idUsuario,
     u.nome AS nomeCliente,
-    cc.data_conclusao
-FROM cartao_fidelidade_concluido cc
+    ri.data_resgate AS data_conclusao
+FROM resgate_item ri
 INNER JOIN usuario u
-    ON u.idUsuario = cc.fk_usuario
+    ON u.idUsuario = ri.fk_usuario
 WHERE u.funcao = 0;
 
 -- Consulta para KPI cartões concluidos
@@ -781,16 +758,16 @@ WHERE NOT EXISTS (
 
 
 -- ------------------------------------------------------------------------------
--- 5. CARTÕES FIDELIDADE CONCLUÍDOS
+-- 5. RESGATES DE ITENS / CARTÕES CONCLUÍDOS
+-- Cada resgate de item representa a conclusão e utilização de um cartão fidelidade.
 -- ------------------------------------------------------------------------------
 
-INSERT INTO cartao_fidelidade_concluido
-(fk_usuario, data_conclusao)
+INSERT INTO resgate_item (fk_usuario, data_resgate)
 
-SELECT u.idUsuario, dados.data_conclusao
+SELECT u.idUsuario, dados.data_resgate
 FROM (
     SELECT 'teste.ana@hachi.com' AS email,
-           '2026-11-05 17:00:00' AS data_conclusao
+           '2026-11-05 17:00:00' AS data_resgate
     UNION ALL
     SELECT 'teste.ana@hachi.com', '2026-11-18 15:00:00'
     UNION ALL
@@ -802,9 +779,9 @@ INNER JOIN usuario u
 
 WHERE NOT EXISTS (
     SELECT 1
-    FROM cartao_fidelidade_concluido cc
-    WHERE cc.fk_usuario = u.idUsuario
-      AND cc.data_conclusao = dados.data_conclusao
+    FROM resgate_item ri
+    WHERE ri.fk_usuario = u.idUsuario
+      AND ri.data_resgate = dados.data_resgate
 );
 
 
