@@ -413,10 +413,10 @@ FROM vw_dash_feedbacks
 WHERE data_hora >= ?
   AND data_hora < ?;
   
--- KPI de avaliação positiva (maior ou igual a 3)
+-- KPI de avaliação positiva (maior ou igual a 4)
 SELECT
 	ROUND(
-        100.0 * SUM(CASE WHEN nota > 3 THEN 1 ELSE 0 END)
+        100.0 * SUM(CASE WHEN nota > 4 THEN 1 ELSE 0 END)
         / NULLIF(COUNT(*), 0),
         2
     ) AS percentual_positivas
@@ -567,21 +567,21 @@ LIMIT 5;
 -- ------------------------------------------------------------------------------
 
 CREATE OR REPLACE VIEW vw_dash_horarios_visitas AS
-SELECT
+SELECT data_compra,
     dia_semana,
     CASE dia_semana
-        WHEN 1 THEN 'Domingo'
-        WHEN 2 THEN 'Segunda-feira'
-        WHEN 3 THEN 'Terça-feira'
-        WHEN 4 THEN 'Quarta-feira'
-        WHEN 5 THEN 'Quinta-feira'
-        WHEN 6 THEN 'Sexta-feira'
-        WHEN 7 THEN 'Sábado'
+        WHEN 1 THEN 'DOM'
+        WHEN 2 THEN 'SEG'
+        WHEN 3 THEN 'TER'
+        WHEN 4 THEN 'QUA'
+        WHEN 5 THEN 'QUI'
+        WHEN 6 THEN 'SEX'
+        WHEN 7 THEN 'SAB'
     END AS nome_dia,
     hora,
     COUNT(*) AS quantidade_visitas
 FROM vw_dash_compras
-GROUP BY dia_semana, hora;
+GROUP BY data_compra, dia_semana, hora;
 
 
 -- Consulta para gráfico de mapa de calor da visita de clientes
@@ -598,14 +598,17 @@ CREATE OR REPLACE VIEW vw_dash_perfil_clientes AS
 SELECT
     u.id_usuario AS idUsuario,
     u.nome,
+    u.email,
     u.telefone,
 
+    -- Idade do cliente
     TIMESTAMPDIFF(
         YEAR,
         u.dt_nasc,
         CURDATE()
     ) AS idade,
 
+    -- Localização
     u.cidade,
 
     COALESCE(
@@ -614,16 +617,42 @@ SELECT
         'Não informado'
     ) AS regiao,
 
+    -- Informações de compras
     COALESCE(c.quantidade_compras, 0) AS quantidade_visitas,
 
     COALESCE(c.valor_total, 0) AS valor_total_gasto,
 
     COALESCE(c.ticket_medio, 0) AS ticket_medio,
 
-    c.ultima_compra
+    c.ultima_compra,
+
+    -- Última avaliação do cliente
+    (
+        SELECT f.nota
+        FROM feedback f
+        WHERE f.fk_usuario = u.id_usuario
+        ORDER BY f.data_hora DESC, f.id_feedback DESC
+        LIMIT 1
+    ) AS nota_ultima_avaliacao,
+
+    -- Quantidade de resgates de itens gratuitos
+    COALESCE(r.quantidade_resgates, 0) AS quantidade_resgates,
+
+    -- Progresso dos selos para o próximo item
+    u.selos AS selos_atual,
+
+    12 AS selos_necessarios,
+
+    GREATEST(12 - u.selos, 0) AS selos_faltantes,
+
+    ROUND(
+        LEAST(u.selos, 12) * 100.0 / 12,
+        2
+    ) AS progresso_selos_percentual
 
 FROM usuario u
 
+-- Informações de compras
 LEFT JOIN (
     SELECT
         idUsuario,
@@ -635,6 +664,16 @@ LEFT JOIN (
     GROUP BY idUsuario
 ) c
     ON c.idUsuario = u.id_usuario
+
+-- Quantidade de resgates
+LEFT JOIN (
+    SELECT
+        usuario_id_usuario,
+        COUNT(*) AS quantidade_resgates
+    FROM resgate_item
+    GROUP BY usuario_id_usuario
+) r
+    ON r.usuario_id_usuario = u.id_usuario
 
 WHERE u.funcao = 0;
 
@@ -805,9 +844,11 @@ SELECT * FROM vw_dash_perfil_clientes;
 SELECT ROUND(AVG(nota), 2) AS nota_media
 FROM vw_dash_feedbacks;
 
+SELECT nota, count(*) as frequencia from vw_dash_feedbacks group by nota;
+
 SELECT
     ROUND(
-        100.0 * SUM(CASE WHEN nota > 3 THEN 1 ELSE 0 END)
+        100.0 * SUM(CASE WHEN nota >= 4 THEN 1 ELSE 0 END)
         / NULLIF(COUNT(*), 0),
         2
     ) AS percentual_positivas
